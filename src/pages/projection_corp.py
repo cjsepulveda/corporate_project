@@ -338,7 +338,7 @@ menu_lateral = dbc.Card([
                         dcc.Input(
                             id="input-lineal-p0",
                             type="number",
-                            placeholder="Matrícula 2026",
+                            placeholder="Matrícula 2027",
                             className="form-control mb-2",
                             style={"fontSize": "13px"}
                         ),
@@ -393,7 +393,7 @@ menu_lateral = dbc.Card([
                         dcc.Input(
                             id="input-logistico-p0",
                             type="number",
-                            placeholder="Matrícula 2026",
+                            placeholder="Matrícula 2027",
                             className="form-control mb-2",
                             style={"fontSize": "13px"}
                         ),
@@ -660,7 +660,7 @@ layout = dbc.Container([
                     # Tarjeta para gráfico COMPARATIVO
                     dbc.Card([
                         dbc.CardHeader(html.Div([
-                                                html.H6(" Grafico Comparativo 2026 - Proyección: ", className="m-0 text-dark", style={"display": "inline"}),
+                                                html.H6(" Grafico Comparativo 2027 - Proyección: ", className="m-0 text-dark", style={"display": "inline"}),
                                                 html.Span(id="titulo-grafico-comp", className="text-white fw-bold", style={"display": "inline", "marginLeft": "5px"})
                                                 ], className="d-flex align-items-center"),
                                                 style={"backgroundColor":"#020072"}  # Otro color de fondo
@@ -682,7 +682,7 @@ layout = dbc.Container([
                                               dcc.Dropdown(
                                                 id='periodo-comparativo', 
                                                 options=p_corp_options_dropdown,
-                                                value=2027,
+                                                value=2028,
                                                 clearable=False,
                                                 style={
                                                         'width': '15%',          # Ancho del dropdown
@@ -771,8 +771,8 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
         df_real_solo = df_corporacion[df_corporacion["Tipo"] == "Real"]      
         promedio = df_real_solo.loc[df_real_solo['PERIODO'].isin([2024, 2025, 2026]),'MATRICULA'].mean().round().astype(int)
         
-        # 1.1 Matrícula año 2026
-        valor_2026 = df_corporacion[df_corporacion["PERIODO"] == 2026]["MATRICULA"].values[0]
+        # 1.1 Matrícula año 2027
+        valor_2027 = df_corporacion[df_corporacion["PERIODO"] == 2027]["MATRICULA"].values[0]
 
         # 2. Matricula Máxima
         fila_max = df_corporacion.loc[df_corporacion["MATRICULA"].idxmax()]
@@ -781,18 +781,18 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
 
         # 3. Estado de Alerta (¿Cae abajo de promedio en algún año proyectado?)
         df_proy_solo = df_corporacion[df_corporacion["Tipo"] == "Proyección"]
-        quiebra_limite = (df_proy_solo["MATRICULA"] < valor_2026 * 0.9).any()
+        quiebra_limite = (df_proy_solo["MATRICULA"] < valor_2027 * 0.9).any()
         
         # 4. Cálculo matricula año 2035 para mensaje de alerta específico
         valor_2035 = df_corporacion[df_corporacion["PERIODO"] == 2035]["MATRICULA"].values[0]
         
-        # 5. Cálculo porcentaje matricula 20235 sobre matricula 2026
+        # 5. Cálculo porcentaje matricula 2035 sobre matricula 2027
 
-        porcentaje_matricula = valor_2035/valor_2026 - 1   
+        porcentaje_matricula = valor_2035/valor_2027 - 1   
 
         if quiebra_limite:
             
-            if valor_2035 < valor_2026 * 0.8:
+            if valor_2035 < valor_2027 * 0.8:
                     kpi_alerta_texto = f"Baja Crítica {porcentaje_matricula:.1%}"
                     kpi_alerta_color = "danger"
             else:    
@@ -801,9 +801,9 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
             
         else:
                              
-            kpi_alerta_texto = f"Estable {'a la baja' if valor_2035 < valor_2026 * 1 else 
+            kpi_alerta_texto = f"Estable {'a la baja' if valor_2035 < valor_2027 * 1 else 
                                           
-                                          'al alza' if valor_2035 < valor_2026 * 1.1 else 'alza sostenida'
+                                          'al alza' if valor_2035 < valor_2027 * 1.1 else 'alza sostenida'
                                           } {porcentaje_matricula:.1%}"
             kpi_alerta_color = "success"
             
@@ -812,11 +812,11 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
 
         valor_condicion = valor_2035
 
-        if valor_condicion > valor_2026 * 0.9:
+        if valor_condicion > valor_2027 * 0.9:
             kpi_bg_1 = "bg-success"  # Fondo verde muy suave
         else:
             
-            if valor_condicion < valor_2026 * 0.8:
+            if valor_condicion < valor_2027 * 0.8:
 
                 kpi_bg_1 = "bg-danger"   # Fondo rojo muy suave
             
@@ -834,7 +834,7 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
                         # Columna de texto
                         dbc.Col([
                                 html.H6("Última Matrícula", className="text-muted card-subtitle small"),
-                                html.Span(f"Año Académico: 2026", className="text-secondary small"),
+                                html.Span(f"Año Académico: 2027", className="text-secondary small"),
                                 
                         ],
                         width=8,
@@ -843,7 +843,7 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
 
                         # Columna Numérica
                         dbc.Col([
-                                html.H6(f"{valor_2026:,}", className="text-white fw-bold my-1 fs-2"),
+                                html.H6(f"{valor_2027:,}", className="text-white fw-bold my-1 fs-2"),
                         ],
                         width=4,
                         className="d-flex flex-column justify-content-center bg-primary text-white py-3 px-1 text-center rounded"
@@ -944,7 +944,7 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
         # region Tabla comparativa
         columnas_corp = [
             {"name": "Unidad Educativa", "id": "UNIDAD"},
-            {"name": "Matrícula 2026", "id": "MAT_2026", "type": "numeric"},
+            {"name": "Matrícula 2027", "id": "MAT_2027", "type": "numeric"},
             {"name": "Matrícula 2035", "id": "MAT_2035", "type": "numeric"},
             {"name": "Diferencia", "id": "DIFERENCIA", "type": "numeric"},
             {"name": "Variación %", "id": "PORCENTAJE"},
@@ -959,12 +959,12 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
 
         else:
             filas = []
-            total_2026 = 0
+            total_2027 = 0
             total_2035 = 0
             tarjeta_grafico_comparativo = "shadow-sm mt-3 d-block" 
             
             for unidad_nombre, valores in totales_por_unidad.items():
-                val_2026 = valores['2026']
+                valor_2027 = valores['2027']
                 val_2035 = valores['2035']
                 es_default = valores.get('default', False)
 
@@ -972,39 +972,39 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
 
                 if es_default:
 
-                    diferencia = val_2035 - val_2026
-                    porcentaje = (diferencia / val_2026 * 100) if val_2026 != 0 else 0
+                    diferencia = val_2035 - valor_2027
+                    porcentaje = (diferencia / valor_2027 * 100) if valor_2027 != 0 else 0
                     
                     filas.append({
                         "UNIDAD": unidad_nombre,
-                        "MAT_2026": val_2026,
+                        "MAT_2027": valor_2027,
                         "MAT_2035": val_2035,
                         "DIFERENCIA": diferencia,
                         "PORCENTAJE": f"{porcentaje:+.1f}%",
                         "ESTADO_ESC": "Sin cargar"
                     })
                 else:
-                    diferencia = val_2035 - val_2026
-                    porcentaje = (diferencia / val_2026 * 100) if val_2026 != 0 else 0
+                    diferencia = val_2035 - valor_2027
+                    porcentaje = (diferencia / valor_2027 * 100) if valor_2027 != 0 else 0
                 
                     filas.append({
                         "UNIDAD": unidad_nombre,
-                        "MAT_2026": val_2026,
+                        "MAT_2027": valor_2027,
                         "MAT_2035": val_2035,
                         "DIFERENCIA": diferencia,
                         "PORCENTAJE": f"{porcentaje:+.1f}%",
                         "ESTADO_ESC": "Cargado"
                     })
                 
-                total_2026 += val_2026
+                total_2027 += valor_2027
                 total_2035 += val_2035
 
             # Fila total solo con unidades con escenario
-            dif_total = total_2035 - total_2026
-            pct_total = (dif_total / total_2026 * 100) if total_2026 != 0 else 0
+            dif_total = total_2035 - total_2027
+            pct_total = (dif_total / total_2027 * 100) if total_2027 != 0 else 0
             filas.append({
                 "UNIDAD": "TOTAL CORPORACIÓN",
-                "MAT_2026": total_2026,
+                "MAT_2027": total_2027,
                 "MAT_2035": total_2035,
                 "DIFERENCIA": dif_total,
                 "PORCENTAJE": f"{pct_total:+.1f}%"
@@ -1013,7 +1013,7 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
             tabla_comp_data = filas # Tabla comparativa para la segunda pestaña en CORPORACION
             # endregion 
 
-            # Creación gráfico Comparativo 2026 con proyecciones si hay escenarios elegidos
+            # Creación gráfico Comparativo 2027 con proyecciones si hay escenarios elegidos
             
             # region Preparar datos para FILTRAR escenarios corporativos segun año 1 y año 2
             # Extraer clave tabla_proyeccion de cada unidad educativa
@@ -1058,21 +1058,21 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
             periodo_comparar = periodo_graf_comp
 
             # Crear nuevo DataFrame filtrando solo las columnas deseadas
-            columnas_seleccionadas = ['UNIDAD_ACADEMICA', 2026, periodo_comparar]
+            columnas_seleccionadas = ['UNIDAD_ACADEMICA', 2027, periodo_comparar]
             df_nuevo_comparativo = df_ancho_grafico_comparativo[columnas_seleccionadas]
             
 
            
 
-            total_mat_year_01 = df_nuevo_comparativo[2026].sum()
+            total_mat_year_01 = df_nuevo_comparativo[2027].sum()
             total_mat_year_02 = df_nuevo_comparativo[periodo_comparar].sum()
-            fila_total_comparativa = {'UNIDAD_ACADEMICA': 'CORPORACION', 2026: total_mat_year_01, periodo_comparar: total_mat_year_02}
+            fila_total_comparativa = {'UNIDAD_ACADEMICA': 'CORPORACION', 2027: total_mat_year_01, periodo_comparar: total_mat_year_02}
             df_total_comparativa = pd.DataFrame([fila_total_comparativa])
 
             df_final_comparativo = pd.concat([df_nuevo_comparativo, df_total_comparativa], ignore_index=True)
-            df_final_comparativo['% Variación'] = (df_final_comparativo[periodo_comparar]-df_final_comparativo[2026])/df_final_comparativo[2026]
+            df_final_comparativo['% Variación'] = (df_final_comparativo[periodo_comparar]-df_final_comparativo[2027])/df_final_comparativo[2027]
 
-            df_final_comparativo['Diferencia']=df_final_comparativo[periodo_comparar]-df_final_comparativo[2026]
+            df_final_comparativo['Diferencia']=df_final_comparativo[periodo_comparar]-df_final_comparativo[2027]
 
             print (df_final_comparativo)
 
@@ -1081,7 +1081,7 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
             # Definicion de variables, ejes colores para gráfico comparativo
             
             x_df_tabla_comp_data = df_final_comparativo["UNIDAD_ACADEMICA"]
-            categorias_tabla_comp_data= [2026, periodo_comparar]
+            categorias_tabla_comp_data= [2027, periodo_comparar]
             colores_tabla_comp_data= ["#305199","#FFB922"]
 
             valor_max = df_final_comparativo['% Variación'].max()
@@ -1217,12 +1217,12 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
        
        # region TARJETAS KPI
 
-       # 1. Determinar nivel matrícula critica de unidad educativa, promedio años 2024, 2025 y 2026
+       # 1. Determinar nivel matrícula critica de unidad educativa, promedio años 2024, 2025 y 2027
         df_real_solo = df[df["Tipo"] == "Real"]      
-        promedio = df_real_solo.loc[df_real_solo['Año'].isin(['2024', '2025', '2026']),'Valor'].mean().round().astype(int)
+        promedio = df_real_solo.loc[df_real_solo['Año'].isin(['2024', '2025', '2027']),'Valor'].mean().round().astype(int)
         
-        # 1.1 Matrícula año 2026
-        valor_2026 = df[df["Año"] == "2026"]["Valor"].values[0]
+        # 1.1 Matrícula año 2027
+        valor_2027 = df[df["Año"] == "2027"]["Valor"].values[0]
 
         # 2. Matricula Máxima
         fila_max = df.loc[df["Valor"].idxmax()]
@@ -1234,17 +1234,17 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
 
         # 4. Estado de Alerta (¿Cae abajo de promedio en algún año proyectado?)
         df_proy_solo = df[df["Tipo"] == "Proyección"]
-        #quiebra_limite = (df_proy_solo["Valor"] < valor_2026 * 0.9).any()
-        quiebra_limite = valor_2035 < valor_2026 * 0.9 # nuevo quiebra límite
+        #quiebra_limite = (df_proy_solo["Valor"] < valor_2027 * 0.9).any()
+        quiebra_limite = valor_2035 < valor_2027 * 0.9 # nuevo quiebra límite
         
         
-        # 5. Cálculo porcentaje matricula 20235 sobre matricula 2026
+        # 5. Cálculo porcentaje matricula 20235 sobre matricula 2027
 
-        porcentaje_matricula = valor_2035/valor_2026 - 1   
+        porcentaje_matricula = valor_2035/valor_2027 - 1   
 
         if quiebra_limite:
             
-            if valor_2035 < valor_2026 * 0.8:
+            if valor_2035 < valor_2027 * 0.8:
                     kpi_alerta_texto = f"Baja Crítica {porcentaje_matricula:.1%}"
                     kpi_alerta_color = "danger"
             else:    
@@ -1254,9 +1254,9 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
         else:
             
                  
-            kpi_alerta_texto = f"Estable {'a la baja' if valor_2035 < valor_2026 * 1 else 
+            kpi_alerta_texto = f"Estable {'a la baja' if valor_2035 < valor_2027 * 1 else 
                                           
-                                          'al alza' if valor_2035 < valor_2026 * 1.1 else 'alza sostenida'
+                                          'al alza' if valor_2035 < valor_2027 * 1.1 else 'alza sostenida'
                                           } {porcentaje_matricula:.1%}"
             kpi_alerta_color = "success"
 
@@ -1268,11 +1268,11 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
 
         valor_condicion = valor_2035
 
-        if valor_condicion > valor_2026 * 0.9:
+        if valor_condicion > valor_2027 * 0.9:
             kpi_bg_1 = "bg-success"  # Fondo verde muy suave
         else:
             
-            if valor_condicion < valor_2026 * 0.8:
+            if valor_condicion < valor_2027 * 0.8:
 
                 kpi_bg_1 = "bg-danger"   # Fondo rojo muy suave
             
@@ -1290,7 +1290,7 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
                         # Columna de texto
                         dbc.Col([
                                 html.H6("Última Matrícula", className="text-muted card-subtitle small"),
-                                html.Span(f"Año Académico: 2026", className="text-secondary small"),
+                                html.Span(f"Año Académico: 2027", className="text-secondary small"),
                                 
                         ],
                         width=8,
@@ -1299,7 +1299,7 @@ def actualizar_interfaz_proyeccion(lista_retencion, lista_nuevos, unidad_edu, da
 
                         # Columna Numérica
                         dbc.Col([
-                                html.H6(f"{valor_2026:,}", className="text-white fw-bold my-1 fs-2"),
+                                html.H6(f"{valor_2027:,}", className="text-white fw-bold my-1 fs-2"),
                         ],
                         width=4,
                         className="d-flex flex-column justify-content-center bg-primary text-white py-3 px-1 text-center rounded"
@@ -1459,12 +1459,12 @@ def exportar_a_excel(n_clicks, lista_retencion, lista_nuevos, unidad_edu, tabla_
         # Extraer 2° dataframe "df_desagregado"
         df_resumen_corporativo = pd.DataFrame.from_dict(totales_por_unidad, orient="index")
         df_reset_index = df_resumen_corporativo.reset_index(names="UNIDAD EDUCATIVA")
-        df_reset_index["Diferencia"] = df_reset_index["2035"] - df_reset_index["2026"]
-        df_reset_index["% Variación"] =df_reset_index["Diferencia"]/df_reset_index["2026"]
+        df_reset_index["Diferencia"] = df_reset_index["2035"] - df_reset_index["2027"]
+        df_reset_index["% Variación"] =df_reset_index["Diferencia"]/df_reset_index["2027"]
         df_reset_index_drop = df_reset_index.drop(columns='default')
         fila_total = {
                 'UNIDAD EDUCATIVA': 'TOTAL CORPORACIÓN',
-                '2026': df_reset_index_drop['2026'].sum(),
+                '2027': df_reset_index_drop['2027'].sum(),
                 '2035': df_reset_index_drop['2035'].sum(),
                 'Diferencia': df_reset_index_drop['Diferencia'].sum(),
                 '% Variación': df_reset_index_drop['% Variación'].mean(),
@@ -1852,10 +1852,10 @@ def cargar_defaults_modelos(unidad_edu):
     # K default según unidad
     k_default = proyecciones.capacidad_maxima_default.get(unidad_edu, {}).get('K_max', 100)
     
-    # P0 default: matrícula 2026 desde datos históricos
+    # P0 default: matrícula 2027 desde datos históricos
     # datos_reales = proyecciones.cargar_datos_consolidados(unidad_edu)
     p0_default= proyecciones.matriculas_iniciales_default.get(unidad_edu, {}).get('2027',100)
-    # p0_default = datos_reales.get('2026', 0)
+    # p0_default = datos_reales.get('2027', 0)
     
     return k_default, p0_default, p0_default
 

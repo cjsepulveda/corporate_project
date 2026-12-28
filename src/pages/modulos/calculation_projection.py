@@ -14,19 +14,19 @@ data_corp_projection_path = ruta_actual.parent.parent / "data" / "data_corp_proj
 json_data_web_path = ruta_actual.parent.parent / "data" / "data_web_user.json"
 
 matriculas_iniciales_default = {
-        'BÁSICA 1':         {'2027':24,'2028':22, '2029':21, '2030':20,'2031':20,
+        'BÁSICA 1':         {'2028':22, '2029':21, '2030':20,'2031':20,
                             '2032':19,'2033':18,'2034':18,'2035':17},
 
-        'BÁSICA 2':         {'2027':40,'2028':39, '2029':38, '2030':37,'2031':36,
+        'BÁSICA 2':         {'2028':39, '2029':38, '2030':37,'2031':36,
                             '2032':32,'2033':30,'2034':29,'2035':28},
 
-        'BÁSICA SF':        {'2027':36,'2028':35, '2029':34, '2030':33,'2031':30,
+        'BÁSICA SF':        {'2028':35, '2029':34, '2030':33,'2031':30,
                             '2032':30,'2033':28,'2034':28,'2035':26},
 
-        'MEDIA LOS ANDES':  {'2027':400,'2028':380, '2029':350, '2030':340,'2031':330,
+        'MEDIA LOS ANDES':  {'2028':380, '2029':350, '2030':340,'2031':330,
                             '2032':300,'2033':300,'2034':300,'2035':290},
 
-        'MEDIA SAN FELIPE': {'2027':257,'2028':250, '2029':240, '2030':240,'2031':240,
+        'MEDIA SAN FELIPE': {'2028':250, '2029':240, '2030':240,'2031':240,
                             '2032':200,'2033':200,'2034':190,'2035':190},   
      }
 
@@ -121,7 +121,7 @@ def cargar_datos_consolidados(uni_edu):
         datos_finales = dict(zip(df_filtrado_final['PERIODO'].astype(str), df_filtrado_final['MATRICULA'].astype(int)))
     else:
         # Respaldo por si el Excel no está en la carpeta
-        datos_finales = {"2024": 664, "2025": 652, "2026": 635}
+        datos_finales = {"2024": 664, "2025": 652, "2026": 635, "2027":640}
 
     return datos_finales
 
@@ -137,7 +137,7 @@ def calcular_proyeccion_completa(lista_retencion, lista_nuevos, unidad_educativa
     if reales_dict:
         ultimo_anio_real = max([int(k) for k in reales_dict.keys()])
     else:
-        ultimo_anio_real = 2026
+        ultimo_anio_real = 2027
     # Identificar cuál es el último año real disponible (venga de Excel o Web)
     #ultimo_anio_real = max([int(k) for k in reales_dict.keys()])
 
@@ -203,7 +203,7 @@ def proyeccion_por_nivel(lista_retencion, lista_nuevos, unidad_educativa, diccio
 
 
     # Inicializar columnas del horizonte de proyección
-    for year in range(2027, 2036):
+    for year in range(2028, 2036):
         df_nivel_filtrado[str(year)] = 0.0
 
     # Determinar el total de niveles reales que tiene este establecimiento
@@ -214,12 +214,12 @@ def proyeccion_por_nivel(lista_retencion, lista_nuevos, unidad_educativa, diccio
         raise ValueError(f"Error de consistencia: El Excel tiene {total_niveles} cursos, pero se recibieron {len(tasas_decimales)} sliders.")
 
     # 2. CORRECCIÓN: Ciclo dinámico basado en la estructura real del colegio
-    for periodo in range(2027, 2036):
+    for periodo in range(2028, 2036):
         j = df_nivel_filtrado.columns.get_loc(str(periodo)) 
         j_anterior = df_nivel_filtrado.columns.get_loc(str(periodo - 1)) 
         estudiantes_carga_inicial = valores_inicales_uni_acad[str(periodo)]
 
-        anios_transcurridos = periodo - 2027
+        anios_transcurridos = periodo - 2028
 
         for nivel in range(total_niveles):
             tasa_ret_nivel = tasas_decimales[nivel]
@@ -237,7 +237,7 @@ def proyeccion_por_nivel(lista_retencion, lista_nuevos, unidad_educativa, diccio
 
             if nivel == 0:
                 # Pre-Kinder o 1° Medio en colegios de pura Media
-                # Reemplazamos la búsqueda de '2026' fija por la columna inmediatamente anterior dinámicamente
+                # Reemplazamos la búsqueda de '2027' fija por la columna inmediatamente anterior dinámicamente
                 df_nivel_filtrado.iloc[nivel, j] =  estudiantes_carga_inicial + alumnos_nuevos_nivel
             else:
                 # Flujo de cohorte tradicional (alumnos del año pasado en curso inferior * tasa de retención)
@@ -246,7 +246,7 @@ def proyeccion_por_nivel(lista_retencion, lista_nuevos, unidad_educativa, diccio
                 df_nivel_filtrado.iloc[nivel, j] = int(round(total_calculado, 0))
     
     # --- PROCESAMIENTO DE TOTALES Y PIVOT (Tu sección final limpia) ---
-    columnas_proyeccion = [str(y) for y in range(2027, 2036)]
+    columnas_proyeccion = [str(y) for y in range(2028, 2036)]
     df_nivel_filtrado[columnas_proyeccion] = df_nivel_filtrado[columnas_proyeccion].astype(int)
 
     totales_años = df_nivel_filtrado.sum(numeric_only=True)
@@ -261,7 +261,7 @@ def proyeccion_por_nivel(lista_retencion, lista_nuevos, unidad_educativa, diccio
     df_total_fila = pd.DataFrame([fila_total])
     df_nivel_filtrado = pd.concat([df_nivel_filtrado, df_total_fila], ignore_index=True)
 
-    columnas_años = [str(y) for y in range(2026, 2036)]
+    columnas_años = [str(y) for y in range(2027, 2036)]
     df_nivel_filtrado[columnas_años] = df_nivel_filtrado[columnas_años].astype(int)
 
      # 🚀 PASO CLAVE: Guardamos una copia limpia de la matriz completa por niveles antes de filtrarla
@@ -270,8 +270,8 @@ def proyeccion_por_nivel(lista_retencion, lista_nuevos, unidad_educativa, diccio
     df_totales_proyectados = df_nivel_filtrado.iloc[[-1]]
     df_totales_proyectados = df_totales_proyectados.drop(columns=['UNIDAD_ACADEMICA', 'NIVEL'])
     df_totales_proyectados = df_totales_proyectados.melt(var_name='PERIODO', value_name='MATRICULA')
-    df_totales_proyectados = df_totales_proyectados[df_totales_proyectados['PERIODO'] != '2026']
-    # el data frame final está forma por dos columnas una llamada PERIODO y otra MATRICULA, parte desde 2027
+    df_totales_proyectados = df_totales_proyectados[df_totales_proyectados['PERIODO'] != '2027']
+    # el data frame final está forma por dos columnas una llamada PERIODO y otra MATRICULA, parte desde 2028
     
     
     
@@ -298,7 +298,7 @@ def proyeccion_corporativa(diccionario_matriculas=None,
     # Diccionario de unidades educativas
     ue_corp = ['BÁSICA 1','BÁSICA 2','BÁSICA SF','MEDIA LOS ANDES','MEDIA SAN FELIPE']
     
-    # Data frame Original, la hoja data_proj ya biene con el año 2026
+    # Data frame Original, la hoja data_proj ya biene con el año 2027
     df_nivel_corp = pd.read_excel(data_corp_projection_path, sheet_name="data_proj")
     
     # Asegurar que las columnas de años sean string de inmediato
@@ -323,7 +323,7 @@ def proyeccion_corporativa(diccionario_matriculas=None,
                 # Solo copiar años 2027-2035, ignorar 2036 si existe
                 diccionario_matriculas[unidad] = {
                     k: v for k, v in datos_escenario["valores_tabla_inicial"].items()
-                    if k in [str(y) for y in range(2027, 2036)]
+                    if k in [str(y) for y in range(2028, 2036)]
                 }
 
     
@@ -360,7 +360,7 @@ def proyeccion_corporativa(diccionario_matriculas=None,
 
 
         # Inicializar columnas del horizonte de proyección
-        for year in range(2027, 2036):
+        for year in range(2028, 2036):
             df_nivel_filtrado_corp[str(year)] = 0.0
 
         # Determinar el total de niveles reales que tiene este establecimiento
@@ -375,12 +375,12 @@ def proyeccion_corporativa(diccionario_matriculas=None,
         niveles_unidad = list(df_nivel_filtrado_corp['NIVEL'])
 
         # 2. CORRECCIÓN: Ciclo dinámico basado en la estructura real del colegio
-        for periodo in range(2027, 2036):
+        for periodo in range(2028, 2036):
             j = df_nivel_filtrado_corp.columns.get_loc(str(periodo)) 
             j_anterior = df_nivel_filtrado_corp.columns.get_loc(str(periodo - 1)) 
             estudiantes_carga_inicial = matricula_inicial_uni_edu[str(periodo)]
 
-            anios_transcurridos = periodo - 2027  # ← igual que en proyeccion_por_nivel
+            anios_transcurridos = periodo - 2028  # ← igual que en proyeccion_por_nivel
 
             for nivel in range(total_niveles):
                 tasa_ret_nivel = tasas_decimales[nivel]
@@ -407,7 +407,7 @@ def proyeccion_corporativa(diccionario_matriculas=None,
                     df_nivel_filtrado_corp.iloc[nivel, j] = int(round(total_calculado, 0))
         
         # --- PROCESAMIENTO DE TOTALES Y PIVOT (Tu sección final limpia) ---
-        columnas_proyeccion = [str(y) for y in range(2027, 2036)]
+        columnas_proyeccion = [str(y) for y in range(2028, 2036)]
         df_nivel_filtrado_corp[columnas_proyeccion] = df_nivel_filtrado_corp[columnas_proyeccion].astype(int)
 
         totales_años = df_nivel_filtrado_corp.sum(numeric_only=True)
@@ -422,12 +422,12 @@ def proyeccion_corporativa(diccionario_matriculas=None,
         df_total_fila = pd.DataFrame([fila_total])
         df_nivel_filtrado_corp = pd.concat([df_nivel_filtrado_corp, df_total_fila], ignore_index=True)
 
-        # Columnas totales final, el excel ya biene con una columna 2026
-        columnas_años = [str(y) for y in range(2026, 2036)]
+        # Columnas totales final, el excel ya biene con una columna 2027
+        columnas_años = [str(y) for y in range(2027, 2036)]
         df_nivel_filtrado_corp[columnas_años] = df_nivel_filtrado_corp[columnas_años].astype(int)
 
         # Data frame formado solo por la última fila de la unidad académica con los totales por año
-        # desde 2026 hasta 2035
+        # desde 2027 hasta 2035
         df_totales_proyectados_uni_edu = df_nivel_filtrado_corp.iloc[[-1]]
 
         # Data frame agregado como lista a la lista llamada lista_data_corp
@@ -445,12 +445,12 @@ def proyeccion_corporativa(diccionario_matriculas=None,
      # 1.4. Aplicamos el melt (pivotear) para transponer los años a filas
     df_final_corp = df_consolidado_fila.melt(var_name='PERIODO', value_name='MATRICULA')
     
-    # 1.5. Filtramos para quitar el año 2026 y asegurar tipos de datos correctos
-    df_final_corp = df_final_corp[df_final_corp['PERIODO'] != '2026'].reset_index(drop=True)
+    # 1.5. Filtramos para quitar el año 2027 y asegurar tipos de datos correctos
+    df_final_corp = df_final_corp[df_final_corp['PERIODO'] != '2027'].reset_index(drop=True)
     df_final_corp['MATRICULA'] = df_final_corp['MATRICULA'].astype(int)
 
     # el data frame final está forma por dos columnas una llamada PERIODO y otra MATRICULA, 
-    # parte desde 2027 y llega hasta 2035
+    # parte desde 2028 y llega hasta 2035
 
     # Agregar una columna al dataframe llamada Tipo, con el valor Proyectado
     df_final_corp["Tipo"]="Proyección"
@@ -459,7 +459,7 @@ def proyeccion_corporativa(diccionario_matriculas=None,
     # Tomar el dataframe de excel sumar las filas del mismo año y genera un data frame histórico
     # de la corporacion
     # Data frame Original, la hoja data_mat_proj tiene matriculas históricas
-    # desde 2024 hasta 2026 de cada unidad académica
+    # desde 2020 hasta 2027 de cada unidad académica
     df_historicos_corp = pd.read_excel(data_corp_projection_path, sheet_name="data_mat_proj")
 
     # Eliminar columna UNIDAD ACADEMICA
@@ -495,13 +495,13 @@ def proyeccion_corporativa(diccionario_matriculas=None,
         if escenarios_corp and unidad_nombre in escenarios_corp:
 
             totales_por_unidad[unidad_nombre] = {
-            '2026': int(df_unidad['2026'].iloc[0]),
+            '2027': int(df_unidad['2027'].iloc[0]),
             '2035': int(df_unidad['2035'].iloc[0]),
             'default': False # tiene escenario
             }
         else:
             totales_por_unidad[unidad_nombre] = {
-                        '2026': int(df_unidad['2026'].iloc[0]),
+                        '2027': int(df_unidad['2027'].iloc[0]),
                         '2035': int(df_unidad['2035'].iloc[0]),
                         'default': True # no tiene escenario
             }
@@ -650,12 +650,12 @@ def guardar_escenario_corporativo(nombre_escenario, escenarios_por_unidad, df_re
 def modelo_lineal(p0, pendiente):
     """
     Calcula la proyección lineal de matrícula inicial desde 2027 hasta 2035.
-    p0: matrícula inicial año 2026
+    p0: matrícula inicial año 2027
     pendiente: alumnos que se agregan o restan por año (puede ser negativo)
     Retorna diccionario {año: valor}
     """
     resultado = {}
-    for i, anio in enumerate(range(2027, 2036), start=1):
+    for i, anio in enumerate(range(2028, 2036), start=1):
         # Fórmula lineal: P0 + pendiente * años transcurridos
         valor = int(round(p0 + pendiente * i, 0))
         # Guardia: nunca menos de 0 alumnos
@@ -666,7 +666,7 @@ def modelo_lineal(p0, pendiente):
 def modelo_logistico_crecimiento(p0, k_max, r):
     """
     Calcula proyección logística de crecimiento desde 2027 hasta 2035.
-    p0: población inicial (matrícula 2026)
+    p0: población inicial (matrícula 2027)
     k_max: capacidad máxima de estudiantes
     r: tasa de crecimiento [0.05 - 0.5]
     Fórmula: K / (1 + ((K - P0) / P0) * e^(-r*t))
@@ -674,8 +674,8 @@ def modelo_logistico_crecimiento(p0, k_max, r):
     """
     import math
     resultado = {}
-    for i, anio in enumerate(range(2027, 2036), start=1):
-        # t = años transcurridos desde 2026
+    for i, anio in enumerate(range(2028, 2036), start=1):
+        # t = años transcurridos desde 2027
         denominador = 1 + ((k_max - p0) / p0) * math.exp(-r * i)
         valor = int(round(k_max / denominador, 0))
         resultado[str(anio)] = max(0, valor)
@@ -684,7 +684,7 @@ def modelo_logistico_crecimiento(p0, k_max, r):
 def modelo_logistico_decrecimiento(p0, k_min, r):
     """
     Calcula proyección logística de decrecimiento desde 2027 hasta 2035.
-    p0: población inicial (matrícula 2026)
+    p0: población inicial (matrícula 2027)
     k_min: límite inferior de estudiantes (mínimo viable)
     r: tasa de decrecimiento [0.05 - 0.5]
     Fórmula: K + (P0 - K) * 2 / (1 + e^(r*t))
@@ -692,8 +692,8 @@ def modelo_logistico_decrecimiento(p0, k_min, r):
     """
     import math
     resultado = {}
-    for i, anio in enumerate(range(2027, 2036), start=1):
-        # t = años transcurridos desde 2026
+    for i, anio in enumerate(range(2028, 2036), start=1):
+        # t = años transcurridos desde 2027
         valor = int(round(k_min + (p0 - k_min) * 2 / (1 + math.exp(r * i)), 0))
         # Guardia: nunca menos que k_min
         resultado[str(anio)] = max(k_min, valor)
